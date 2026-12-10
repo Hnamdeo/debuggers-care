@@ -5,6 +5,8 @@ import { fmtDate, money, billTotal, billStatus, age, fmtMonth } from '../lib/uti
 import { db } from '../lib/store'
 import { toast } from './ui'
 import { RxPad } from './rxpad'
+import { whatsappLink } from './videos'
+import { MessageCircle } from 'lucide-react'
 
 function PatientMeta({ p, extra }) {
   return (
@@ -56,6 +58,22 @@ export function ReportDoc({ rep, onClose }) {
   )
 }
 
+// The bill as a WhatsApp message the patient keeps on their phone.
+export function billText(tenant, p, bill) {
+  const total = billTotal(bill)
+  const paid = Math.min(bill.paid || 0, total)
+  const lines = bill.items.map((it) => `• ${it.desc}${it.qty > 1 ? ` × ${it.qty}` : ''}: ${money(it.qty * it.rate)}`)
+  return [
+    `Hello ${(p?.name || '').split(' ')[0]}, here is your bill from ${tenant.name}.`,
+    `Bill ${bill.id} · ${fmtDate(bill.date)}`,
+    ...lines,
+    bill.discount > 0 ? `Discount: - ${money(bill.discount)}` : '',
+    `Total: ${money(total)}`,
+    `Paid: ${money(paid)}${paid && bill.mode ? ` (${bill.mode})` : ''}`,
+    total - paid > 0 ? `Balance due: ${money(total - paid)}` : 'Fully paid. Thank you!',
+  ].filter(Boolean).join('\n')
+}
+
 export function InvoiceDoc({ bill, onClose, canCollect }) {
   const { tenant, tid, patient } = useTenant()
   const p = patient(bill.patientId)
@@ -68,7 +86,15 @@ export function InvoiceDoc({ bill, onClose, canCollect }) {
     onClose()
   }
   return (
-    <DocModal title={`Invoice ${bill.id}`} onClose={onClose} extra={canCollect && status !== 'paid' && <button className="btn" onClick={collect}>Mark {money(total - bill.paid)} received</button>}>
+    <DocModal title={`Invoice ${bill.id}`} onClose={onClose} extra={<>
+      {canCollect && status !== 'paid' && <button className="btn" onClick={collect}>Mark {money(total - bill.paid)} received</button>}
+      {canCollect && /^\d{10}$/.test((p?.phone || '').replace(/\D/g, '').slice(-10)) && (
+        <a className="btn wa-btn" href={whatsappLink(p.phone.replace(/\D/g, '').slice(-10), billText(tenant, p, bill))} target="_blank" rel="noopener noreferrer"
+          onClick={() => { db.update(tid, 'bills', bill.id, { sentAt: new Date().toISOString() }); toast(`Bill ${bill.id} opened in WhatsApp for ${p.name}. Press Send there.`) }}>
+          <MessageCircle /> {bill.sentAt ? 'Send again on WhatsApp' : 'Send on WhatsApp'}
+        </a>
+      )}
+    </>}>
       <div className="sheet">
         <SheetHead tenant={tenant} title="Tax invoice" sub={`${bill.id} · ${fmtDate(bill.date)}`} />
         <PatientMeta p={p} extra={<><div><span className="muted">Department:</span> {bill.source}</div>{tenant.gstin && <div><span className="muted">GSTIN:</span> {tenant.gstin}</div>}</>} />
