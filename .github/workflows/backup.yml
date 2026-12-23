@@ -55,7 +55,7 @@ jobs:
             # Only a whole, readable database is worth keeping.
             [ "$(sqlite3 "$f" 'PRAGMA integrity_check;')" = "ok" ] || { echo "::error::Damaged copy $f"; exit 1; }
             jq -n --arg key "$DRIVE_BACKUP_KEY" --arg name "$(basename "$f")" --rawfile data <(base64 -w0 "$f") '{key:$key,name:$name,data:$data}' > body.json
-            res=$(curl -fsSL -X POST -H 'Content-Type: application/json' --data-binary @body.json "$DRIVE_BACKUP_URL")
+            res=$(curl -fsSL -H 'Content-Type: application/json' --data-binary @body.json "$DRIVE_BACKUP_URL")
             rm -f body.json
             echo "$(basename "$f"): $res"
             echo "$res" | grep -q '"ok":true' || { echo "::error::Drive did not accept $(basename "$f")"; exit 1; }
