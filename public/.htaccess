@@ -2,11 +2,21 @@
 Options -Indexes
 RewriteEngine On
 # The app's main address is now care.ebizo.in (same app and data). The old main address forwards
-# there; clinics' own -care.debuggersspace.com addresses and the API keep working as before.
+# there; the API keeps working as before.
 RewriteCond %{HTTP_HOST} ^care\.debuggersspace\.com$ [NC]
 RewriteCond %{REQUEST_METHOD} =GET
 RewriteCond %{REQUEST_URI} !^/api/
 RewriteRule ^(.*)$ https://care.ebizo.in/$1 [R=302,L,QSA]
+# Clinics' own old addresses forward to their eBizo address (Dec 2026). App pages
+# (/t/<clinic>/..., e.g. printed QR sign-up links) keep their path; anything else opens
+# the clinic at care.ebizo.in/<clinic>. The API stays on both addresses.
+RewriteCond %{HTTP_HOST} ^(drmourya|vedantadental)-care\.debuggersspace\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteRule ^(t/.*)$ https://care.ebizo.in/$1 [R=302,L,QSA]
+RewriteCond %{HTTP_HOST} ^(drmourya|vedantadental)-care\.debuggersspace\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteRule ^ https://care.ebizo.in/%1 [R=302,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule . /index.html [L]
