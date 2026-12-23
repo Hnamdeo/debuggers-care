@@ -1,6 +1,12 @@
 # Debuggers Care: send clinic paths like /drmourya to the app
 Options -Indexes
 RewriteEngine On
+# The app's main address is now care.ebizo.in (same app and data). The old main address forwards
+# there; clinics' own -care.debuggersspace.com addresses and the API keep working as before.
+RewriteCond %{HTTP_HOST} ^care\.debuggersspace\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteRule ^(.*)$ https://care.ebizo.in/$1 [R=302,L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule . /index.html [L]
