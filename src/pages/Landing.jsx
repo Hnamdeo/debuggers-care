@@ -49,7 +49,7 @@ const ONE_CLICK = [
 ]
 
 const STEPS = [
-  ['We set up your clinic', 'Your own space at yourclinic-care.debuggersspace.com, ready in a day.'],
+  ['We set up your clinic', 'Your own space at care.ebizo.in/yourclinic, ready in a day.'],
   ['Add your doctors and fees', 'Upload your logo, pick your colours, add doctors, fees and timings.'],
   ['Start seeing patients', 'Open it on any computer, tablet or phone. No installation.'],
 ]
@@ -111,7 +111,7 @@ export default function Landing() {
     e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
   }
   const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  // Ad links like care.debuggersspace.com/#/?lead=1&src=fb open straight at the demo form.
+  // Ad links like care.ebizo.in/#/?lead=1&src=fb open straight at the demo form.
   useEffect(() => {
     if (/[?&]lead\b/.test(window.location.hash)) setTimeout(() => document.getElementById('lead')?.scrollIntoView({ block: 'start' }), 300)
   }, [])
@@ -165,7 +165,7 @@ export default function Landing() {
 
           <div className="lx-mock-stage" onMouseMove={tilt} onMouseLeave={() => { tiltRef.current?.style.setProperty('--rx', '0deg'); tiltRef.current?.style.setProperty('--ry', '0deg') }}>
             <div className="lx-mock" ref={tiltRef}>
-              <div className="lx-mock-top"><span /><span /><span /><em>yourclinic-care.debuggersspace.com</em></div>
+              <div className="lx-mock-top"><span /><span /><span /><em>care.ebizo.in/yourclinic</em></div>
               <div className="lx-mock-body">
                 <div className="lx-mock-hello">
                   <strong>Good morning, Dr. Mehta</strong>

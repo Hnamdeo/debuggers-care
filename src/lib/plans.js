@@ -91,7 +91,6 @@ export const ROLE_MODULES = {
 
 export const ROLE_LABEL = { admin: 'Admin', doctor: 'Doctor', receptionist: 'Reception', pharmacist: 'Pharmacist', patient: 'Patient' }
 
-// Public address of a clinic. Hostinger shared hosting cannot serve nested
-// subdomains (x.care.debuggersspace.com), so clinics use "<slug>-care".
-// Real clinics get their own subdomain; the public demo clinics live under the main address.
-export const tenantHost = (t) => (t.prospect ? `${t.slug}-care.debuggersspace.com` : `care.debuggersspace.com/${t.slug}`)
+// Public address of a clinic: care.ebizo.in/<slug> (eBizo, since Dec 2026). The older
+// <slug>-care.debuggersspace.com addresses still open the same clinic.
+export const tenantHost = (t) => `care.ebizo.in/${t.slug}`
