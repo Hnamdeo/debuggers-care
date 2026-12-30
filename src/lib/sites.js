@@ -154,6 +154,7 @@ export const SITES = {
     heroTitle: ['Happy kids,', 'healthy smiles.'],
     // Kids look: playful lettering, bright colours, doodles, photo slider and gallery.
     theme: 'kids',
+    bookChat: true,
     folder: 'kidsfamilydental',
     // Photos from the clinic's Google listing, cleaned up and sharpened (public/sites/kidsfamilydental).
     heroSlides: [
