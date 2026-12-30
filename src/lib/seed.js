@@ -308,7 +308,9 @@ const TENANT_DEFS = [
   },
   {
     id: 't_kidsfamily',
-    v: 2,
+    v: 3,
+    // Easy demo login (Himanshu, 30 Dec 2026): username doctor / admin, password kids@123.
+    demoPassword: 'kids@123',
     slug: 'kidsfamilydental',
     aliases: ['kidsdental'],
     name: 'Kids & Family Dental Care',
