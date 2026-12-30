@@ -308,6 +308,7 @@ const TENANT_DEFS = [
   },
   {
     id: 't_kidsfamily',
+    v: 2,
     slug: 'kidsfamilydental',
     aliases: ['kidsdental'],
     name: 'Kids & Family Dental Care',
@@ -322,7 +323,7 @@ const TENANT_DEFS = [
     email: 'clinic@kidsfamilydental.example',
     gstin: '',
     regNo: '',
-    color: '#0891b2',
+    color: '#e5262e',
     doctors: [
       ['Dr. Prakash Patel', 'M', 'Paediatric Dentistry', 'BDS, MDS (Paediatric & Preventive Dentistry)', 300, 0],
     ],

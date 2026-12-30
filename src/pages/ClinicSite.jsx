@@ -11,6 +11,7 @@ import { db, server } from '../lib/store'
 import { slotsOn, busyMap, hoursOn } from '../lib/slots'
 import { today, addDays, fmtDate, fmtTime } from '../lib/utils'
 import { samePerson, longerName } from '../lib/patients'
+import { KidsHero, KidsBrand, KidsLogo, KidsGallery, KidsWord, DoodleField, Doodle, useKidsFonts, photo } from '../components/kidsite'
 
 // A simple tooth outline (lucide has none). Drawn in currentColor like the other icons.
 function Tooth({ implant }) {
@@ -130,7 +131,9 @@ const SYMPTOMS = [
   { k: 'child', label: 'Child’s tooth problem', hi: 'बच्चों के दाँत', causes: ['Cavities in milk teeth', 'Teeth coming in crooked'], care: ['Fillings or pulpectomy for milk teeth', 'Sealants and fluoride to prevent decay', 'Early check for braces'] },
 ]
 
-const PAGES = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['diagnosis', 'Smile check'], ['contact', 'Contact']]
+const BASE_PAGES = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['diagnosis', 'Smile check'], ['contact', 'Contact']]
+// A site with photos also gets a Gallery page.
+const pagesFor = (site) => (site.gallery?.length ? [...BASE_PAGES.slice(0, 3), ['gallery', 'Gallery'], ...BASE_PAGES.slice(3)] : BASE_PAGES)
 
 function useSite(site) {
   const { tenant, tid, base, user } = useTenant()
@@ -198,9 +201,10 @@ function Slider({ site, x, go }) {
 
 function Home({ site, x, go, status }) {
   const d = x.docs[0]
+  const kids = site.theme === 'kids'
   return (
     <>
-      <section className="cs-hero cw-hero">
+      {kids ? <KidsHero site={site} x={x} go={go} status={status} /> : <section className="cs-hero cw-hero">
         <div className="cs-glow" aria-hidden="true" />
         <div className="cs-in cw-hero-in">
           <Slider site={site} x={x} go={go} />
@@ -209,7 +213,7 @@ function Home({ site, x, go, status }) {
             <span className="cw-drag small">Drag to turn the tooth</span>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="cs-in cw-stats">
         <div><Star /><strong>{site.rating}</strong><span>{site.reviews ? `${site.reviews} ${x.src} reviews` : `on ${x.src}`}</span></div>
@@ -219,8 +223,9 @@ function Home({ site, x, go, status }) {
       </section>
 
       <section className="cs-in cs-sec">
+        {kids && <DoodleField set="a" />}
         <div className="cw-head-row">
-          <div className="cs-head"><span className="cs-eyebrow">Our services</span><h2>Complete dental care under one roof</h2></div>
+          <div className="cs-head"><span className="cs-eyebrow">Our services</span><h2>{kids ? 'Gentle care for little smiles, and big ones too' : 'Complete dental care under one roof'}</h2></div>
           <button className="cs-btn ghost sm" onClick={() => go('services')}>All services <ChevronRight /></button>
         </div>
         <div className="cs-services">
@@ -237,6 +242,29 @@ function Home({ site, x, go, status }) {
           })}
         </div>
       </section>
+
+      {kids && site.corner && (
+        <section className="cs-in cs-sec kd-corner">
+          <DoodleField set="b" />
+          <div className="kd-corner-ph"><img src={photo(site, site.corner.img)} alt={site.corner.alt} loading="lazy" /><span className="kd-sticker">{site.corner.sticker}</span></div>
+          <div>
+            <span className="cs-eyebrow">{site.corner.eyebrow}</span>
+            <div className="cs-head"><h2><KidsWord /> {site.corner.title}</h2></div>
+            <p>{site.corner.text}</p>
+            <ul>{site.corner.points.map((t, n) => <li key={t}><Doodle kind={['star', 'heart', 'tooth', 'balloon', 'sparkle'][n % 5]} color={['#fbc02d', '#e91e63', '#1e88e5', '#43a047', '#8e24aa'][n % 5]} size={22} />{t}</li>)}</ul>
+          </div>
+        </section>
+      )}
+
+      {kids && site.gallery?.length > 0 && (
+        <section className="cs-in cs-sec">
+          <div className="cw-head-row">
+            <div className="cs-head"><span className="cs-eyebrow">Gallery</span><h2>Step inside our clinic</h2></div>
+            <button className="cs-btn ghost sm" onClick={() => go('gallery')}>All photos <ChevronRight /></button>
+          </div>
+          <KidsGallery site={site} limit={5} go={go} />
+        </section>
+      )}
 
       <section className="cs-in cs-sec cw-about-strip">
         <div>
@@ -614,6 +642,19 @@ function Contact({ site, x, go, status }) {
   )
 }
 
+function Gallery({ site, x, go, status }) {
+  return (
+    <>
+      <PageBanner title="Gallery" sub={`Photos of ${site.name}: our clinic, kids’ corner, team and happy patients.`} go={go} />
+      <section className="cs-in cs-sec">
+        {site.theme === 'kids' && <DoodleField set="a" />}
+        <KidsGallery site={site} />
+      </section>
+      <VisitBlock site={site} x={x} status={status} />
+    </>
+  )
+}
+
 function VisitBlock({ site, x, status }) {
   return (
     <section className="cs-in cs-sec cs-visit">
@@ -646,6 +687,9 @@ export default function ClinicSite({ site, page = 'home' }) {
   const [menu, setMenu] = useState(false)
   const [focus, setFocus] = useState('')
   const go = (p, f = '') => { setMenu(false); setFocus(f); nav(x.href(p)) }
+  const PAGES = pagesFor(site)
+  const kids = site.theme === 'kids'
+  useKidsFonts(kids)
   const cur = [...PAGES, ['book']].some(([k]) => k === page) ? page : 'home'
 
   useEffect(() => {
@@ -657,7 +701,7 @@ export default function ClinicSite({ site, page = 'home' }) {
   useEffect(() => { if (!focus) window.scrollTo({ top: 0 }) }, [cur]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="cs cw">
+    <div className={`cs cw ${kids ? 'kids' : ''}`}>
       <div className="cw-top">
         <div className="cs-in cw-top-in">
           <span><Clock size={14} /> {status.text}</span>
@@ -668,8 +712,8 @@ export default function ClinicSite({ site, page = 'home' }) {
       <header className="cs-nav">
         <div className="cs-in cs-nav-in">
           <button className="cs-brand cw-brand" onClick={() => go('home')}>
-            <BrandMark tenant={x.tenant} size={38} />
-            <div><strong>{site.name}</strong><span className="small">Dental clinic · {site.area}</span></div>
+            {kids ? <KidsBrand site={site} /> : <><BrandMark tenant={x.tenant} size={38} />
+            <div><strong>{site.name}</strong><span className="small">Dental clinic · {site.area}</span></div></>}
           </button>
           <nav className={`cw-links ${menu ? 'open' : ''}`} aria-label="Website">
             {PAGES.map(([k, label]) => <button key={k} className={cur === k ? 'on' : ''} onClick={() => go(k)}>{label}</button>)}
@@ -689,12 +733,13 @@ export default function ClinicSite({ site, page = 'home' }) {
         {cur === 'diagnosis' && <Diagnosis site={site} x={x} go={go} />}
         {cur === 'book' && <Book site={site} x={x} go={go} focus={focus} />}
         {cur === 'contact' && <Contact site={site} x={x} go={go} status={status} />}
+        {cur === 'gallery' && <Gallery site={site} x={x} go={go} status={status} />}
       </main>
 
       <footer className="cw-foot">
         <div className="cs-in cw-foot-in">
           <div>
-            <div className="cw-foot-brand"><BrandMark tenant={x.tenant} size={34} /><strong>{site.name}</strong></div>
+            <div className="cw-foot-brand">{kids ? <KidsLogo size={36} /> : <BrandMark tenant={x.tenant} size={34} />}<strong>{site.name}</strong></div>
             <p>{site.tagline}</p>
             <div className="cw-rating"><span className="cs-stars">{[0, 1, 2, 3, 4].map((n) => <Star key={n} />)}</span> <strong>{site.rating}</strong> <span>{site.reviews ? `${site.reviews} ${x.src} reviews` : x.src}</span></div>
           </div>
