@@ -224,7 +224,7 @@ function Shell() {
               {(boss || role === 'doctor') && <NavItem to={`${base}/expenses`} icon={PiggyBank} label="Expenses" />}
               {(boss || role === 'doctor') && SITES[tenant.slug]?.boost && (
                 // The clinic's marketing tool (eBizo Boost): posters, reels, WhatsApp offers, review requests.
-                <a className="nav-item" href={SITES[tenant.slug].boost} target="_blank" rel="noopener noreferrer" title="Opens eBizo Boost in a new tab">
+                <a className="nav-item" href={SITES[tenant.slug].boost} target="_blank" rel="noopener noreferrer" title="Opens eBizo Boost, already signed in" onClick={(e) => openBoost(e, tenant)}>
                   <Megaphone /> Marketing <span className="nav-new">Boost</span>
                 </a>
               )}
@@ -309,6 +309,23 @@ function Shell() {
   )
 }
 
+
+// One login: ask our server for a one-time signed link to the clinic's eBizo Boost tool and open it, so
+// staff don't sign in again. The new tab opens first (inside the click) so phones don't block it.
+async function openBoost(e, tenant) {
+  e.preventDefault()
+  const plain = SITES[tenant.slug].boost
+  const w = window.open('about:blank', '_blank')
+  try {
+    const tok = auth.token(tenant.id)
+    const r = await fetch(`${import.meta.env.BASE_URL}api/boost.php?t=${encodeURIComponent(tenant.slug)}`, { method: 'POST', headers: tok ? { Authorization: `Bearer ${tok}` } : {} })
+    const j = await r.json()
+    const url = r.ok && /^https:\/\/boost\.ebizo\.in\//.test(j.url || '') ? j.url : plain
+    if (w) w.location.href = url; else window.location.href = url
+  } catch {
+    if (w) w.location.href = plain; else window.location.href = plain
+  }
+}
 
 function NavItem({ to, icon: Icon, label, locked, fresh, count }) {
   return (
