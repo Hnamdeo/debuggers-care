@@ -17,6 +17,10 @@ RewriteCond %{HTTP_HOST} ^(drmourya|vedantadental)-care\.debuggersspace\.com$ [N
 RewriteCond %{REQUEST_METHOD} =GET
 RewriteCond %{REQUEST_URI} !^/api/
 RewriteRule ^ https://care.ebizo.in/%1 [R=302,L]
+# A clinic's own address (care.ebizo.in/<clinic>) gets its name and photo in link previews.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([A-Za-z0-9-]+)/?$ /og.php?c=$1 [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule . /index.html [L]
