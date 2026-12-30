@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Users, CalendarDays, Pill as PillIcon, FlaskConical, BedDouble, Siren, Store, Receipt, IdCard, Wallet, Settings as SettingsIcon,
   Lock, LogOut, Menu, MonitorPlay, Stethoscope, CalendarPlus, FileHeart, Sparkles, BarChart3, PiggyBank, Globe, Sun, Moon,
   Briefcase, FlaskRound, Boxes, Scissors, ShieldCheck, Pill as Pills, Home as HomeIcon,
+  Megaphone,
 } from 'lucide-react'
 import { useClinicManifest, standalone, lastClinic } from './lib/install'
 import { InstallButton } from './components/install'
@@ -221,6 +222,12 @@ function Shell() {
               })}
               {(boss || role === 'doctor') && <NavItem to={`${base}/analytics`} icon={BarChart3} label="Practice analytics" />}
               {(boss || role === 'doctor') && <NavItem to={`${base}/expenses`} icon={PiggyBank} label="Expenses" />}
+              {(boss || role === 'doctor') && SITES[tenant.slug]?.boost && (
+                // The clinic's marketing tool (eBizo Boost): posters, reels, WhatsApp offers, review requests.
+                <a className="nav-item" href={SITES[tenant.slug].boost} target="_blank" rel="noopener noreferrer" title="Opens eBizo Boost in a new tab">
+                  <Megaphone /> Marketing <span className="nav-new">Boost</span>
+                </a>
+              )}
               {hospStaff && <NavItem to={`${base}/ot`} icon={Scissors} label="OT schedule" />}
               {hospStaff && <NavItem to={`${base}/claims`} icon={ShieldCheck} label="Insurance claims" />}
               {dentalStaff && <NavItem to={`${base}/labwork`} icon={FlaskRound} label="Lab work" />}
