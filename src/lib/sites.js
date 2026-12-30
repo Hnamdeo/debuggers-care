@@ -155,6 +155,8 @@ export const SITES = {
     // Kids look: playful lettering, bright colours, doodles, photo slider and gallery.
     theme: 'kids',
     bookChat: true,
+    // Marketing tool for this clinic (eBizo Boost shop 'kidsdental', debuggers-demos shopboost-app).
+    boost: 'https://boost.ebizo.in/kidsdental/app.php',
     folder: 'kidsfamilydental',
     // Photos from the clinic's Google listing, cleaned up and sharpened (public/sites/kidsfamilydental).
     heroSlides: [
