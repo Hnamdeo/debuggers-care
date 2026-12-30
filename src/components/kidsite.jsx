@@ -1,6 +1,7 @@
 // Kids theme for a clinic website (site.theme === 'kids'): playful lettering, bright colours,
 // doodles, a photo slider and a gallery. Used by pages/ClinicSite.jsx.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { CalendarCheck, Phone, ChevronLeft, ChevronRight, X, Images, Star } from 'lucide-react'
 import '../kids.css'
 
@@ -149,21 +150,55 @@ export function KidsHero({ site, x, go, status }) {
   )
 }
 
+// Full-screen photo viewer: opens on top of the page (portal to <body>), with next and
+// previous buttons, swipe on phones, arrow keys, a counter and a thumbnail strip.
 function Lightbox({ site, list, at, close }) {
   const [i, setI] = useState(at)
+  const n = list.length
+  const go = (d) => setI((v) => (v + d + n) % n)
+  const touch = useRef(null)
+  const strip = useRef(null)
   useEffect(() => {
-    const k = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') setI((n) => (n + 1) % list.length); if (e.key === 'ArrowLeft') setI((n) => (n - 1 + list.length) % list.length) }
+    const k = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }
     window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [list.length, close])
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = prev }
+  }, [n, close])
+  useEffect(() => {
+    strip.current?.children[i]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+    // Load the next and previous photos early so swiping feels instant.
+    ;[1, -1].forEach((d) => { const im = new Image(); im.src = photo(site, list[(i + d + n) % n][0]) })
+  }, [i])
   const [file, cap] = list[i]
-  return (
-    <div className="kd-lb" role="dialog" aria-modal="true" aria-label="Photo" onClick={close}>
-      <button className="kd-lb-x" aria-label="Close" onClick={close}><X /></button>
-      <button className="kd-lb-n l" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setI((i - 1 + list.length) % list.length) }}><ChevronLeft /></button>
-      <figure onClick={(e) => e.stopPropagation()}><img src={photo(site, file)} alt={cap} /><figcaption>{cap} · {i + 1}/{list.length}</figcaption></figure>
-      <button className="kd-lb-n r" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setI((i + 1) % list.length) }}><ChevronRight /></button>
-    </div>
+  const onStart = (e) => { touch.current = e.touches[0].clientX }
+  const onEnd = (e) => {
+    if (touch.current == null) return
+    const dx = e.changedTouches[0].clientX - touch.current
+    touch.current = null
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+  }
+  return createPortal(
+    <div className="kd-lb" role="dialog" aria-modal="true" aria-label={`Photo ${i + 1} of ${n}: ${cap}`} onClick={close}>
+      <div className="kd-lb-top" onClick={(e) => e.stopPropagation()}>
+        <span className="kd-lb-count">{i + 1} / {n}</span>
+        <button className="kd-lb-x" aria-label="Close" onClick={close}><X /></button>
+      </div>
+      <div className="kd-lb-stage" onTouchStart={onStart} onTouchEnd={onEnd}>
+        <button className="kd-lb-n l" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); go(-1) }}><ChevronLeft /></button>
+        <figure onClick={(e) => e.stopPropagation()}>
+          <img key={file} src={photo(site, file)} alt={cap} />
+          <figcaption>{cap}</figcaption>
+        </figure>
+        <button className="kd-lb-n r" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); go(1) }}><ChevronRight /></button>
+      </div>
+      <div className="kd-lb-strip" ref={strip} onClick={(e) => e.stopPropagation()}>
+        {list.map(([f, c], k) => (
+          <button key={f} className={k === i ? 'on' : ''} aria-label={`Show photo ${k + 1}: ${c}`} onClick={() => setI(k)}><img src={thumb(site, f)} alt="" /></button>
+        ))}
+      </div>
+    </div>,
+    document.body,
   )
 }
 

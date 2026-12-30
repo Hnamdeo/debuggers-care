@@ -110,13 +110,28 @@
 .kd-gal-i:hover img { transform: scale(1.06); }
 .kd-gal-i span { position: absolute; left: 10px; bottom: 10px; right: 10px; text-align: left; color: #fff; font-family: var(--kd-head); font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: 12px; background: rgb(20 10 45 / 55%); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); width: fit-content; max-width: calc(100% - 20px); }
 .kd-gal-more { display: flex; justify-content: center; margin-top: 18px; }
-.kd-lb { position: fixed; inset: 0; z-index: 100; background: rgb(12 6 28 / 92%); display: grid; place-items: center; padding: 20px; }
-.kd-lb figure { margin: 0; max-width: min(1100px, 100%); display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.kd-lb img { max-width: 100%; max-height: 80vh; border-radius: 16px; box-shadow: 0 30px 60px -20px #000; }
-.kd-lb figcaption { color: #fff; font-family: var(--kd-head); font-weight: 600; }
-.kd-lb-x, .kd-lb-n { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 30%); background: rgb(255 255 255 / 12%); color: #fff; display: grid; place-items: center; cursor: pointer; }
-.kd-lb-x { top: 16px; right: 16px; }
-.kd-lb-n.l { left: 14px; top: 50%; } .kd-lb-n.r { right: 14px; top: 50%; }
+.kd-lb { position: fixed; inset: 0; z-index: 1000; background: rgb(10 5 24 / 98%); display: flex; flex-direction: column; animation: kd-lb-in 0.2s ease; font-family: 'Fredoka', system-ui, sans-serif; }
+.kd-lb-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; color: #fff; }
+.kd-lb-count { font-weight: 600; font-size: 15px; padding: 6px 12px; border-radius: 999px; background: rgb(255 255 255 / 12%); }
+.kd-lb-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 64px; touch-action: pan-y; }
+.kd-lb figure { margin: 0; height: 100%; max-width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; }
+.kd-lb figure img { max-width: 100%; max-height: calc(100% - 40px); object-fit: contain; border-radius: 14px; box-shadow: 0 30px 60px -20px #000; animation: kd-lb-in 0.25s ease; }
+.kd-lb figcaption { color: #fff; font-weight: 600; font-size: 16px; text-align: center; }
+.kd-lb-x, .kd-lb-n { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgb(255 255 255 / 30%); background: rgb(255 255 255 / 14%); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.kd-lb-x svg, .kd-lb-n svg { width: 22px; height: 22px; }
+.kd-lb-n { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.kd-lb-n.l { left: 10px; } .kd-lb-n.r { right: 10px; }
+.kd-lb-strip { display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 18px; scrollbar-width: none; justify-content: safe center; }
+.kd-lb-strip::-webkit-scrollbar { display: none; }
+.kd-lb-strip button { flex: none; width: 64px; height: 48px; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; opacity: 0.55; cursor: pointer; background: #222; }
+.kd-lb-strip button.on { border-color: #ffd54f; opacity: 1; }
+.kd-lb-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes kd-lb-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .kd-lb-stage { padding: 0 8px; }
+  .kd-lb-n { width: 40px; height: 40px; background: rgb(0 0 0 / 40%); }
+  .kd-lb-n.l { left: 6px; } .kd-lb-n.r { right: 6px; }
+}
 
 @keyframes kd-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(8deg); } }
 @keyframes kd-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -157,3 +172,5 @@
   .cw.kids .cw-links button { padding: 8px 9px; font-size: 14px; }
   .cw.kids .kd-brand-l2 { display: none; }
 }
+/* Solid header so the page banner never shows through it. */
+.cw.kids .cs-nav { background: #fff; }
