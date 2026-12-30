@@ -71,6 +71,7 @@ jobs:
           put -O ${FTP_DIR} dist/sw.js
           put -O ${FTP_DIR} dist/manifest.webmanifest
           mirror --reverse dist/icons/ ${FTP_DIR}icons/
+          mirror --reverse --only-newer --parallel=4 dist/sites/ ${FTP_DIR}sites/
           bye
           LFTP
       - name: Check the site answers
