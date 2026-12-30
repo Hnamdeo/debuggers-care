@@ -11,6 +11,7 @@ import { db, server } from '../lib/store'
 import { slotsOn, busyMap, hoursOn } from '../lib/slots'
 import { today, addDays, fmtDate, fmtTime } from '../lib/utils'
 import { samePerson, longerName } from '../lib/patients'
+import { BookChat } from '../components/bookchat'
 import { KidsHero, KidsBrand, KidsLogo, KidsGallery, KidsWord, DoodleField, Doodle, useKidsFonts, photo } from '../components/kidsite'
 
 // A simple tooth outline (lucide has none). Drawn in currentColor like the other icons.
@@ -440,7 +441,44 @@ function Diagnosis({ site, x, go }) {
 
 // Online booking: the patient registers (or says they have visited before), picks a doctor, day and free time.
 // The request waits in the clinic's app as "requested" until the doctor or front desk confirms it on WhatsApp.
-function Book({ site, x, go, focus }) {
+function Book(props) {
+  return props.site.bookChat ? <BookByChat {...props} /> : <BookForm {...props} />
+}
+
+// Chat-style booking (site.bookChat): a few questions, then a request the clinic confirms.
+function BookByChat({ site, x, go, focus }) {
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [])
+  const kids = site.theme === 'kids'
+  return (
+    <>
+      <PageBanner title="Book an appointment" crumb="Book appointment" sub="Chat with us to pick a day and time. The clinic confirms it on WhatsApp or by phone." go={go} />
+      <section className="cs-in cs-sec bc-wrap">
+        {kids && <DoodleField set="b" />}
+        <BookChat site={site} x={x} focus={focus} avatar={kids ? <KidsLogo size={40} /> : <BrandMark tenant={x.tenant} size={40} />} />
+        <aside className="bc-side">
+          <div className="cs-card">
+            <h3><Clock /> How it works</h3>
+            <ol>
+              <li>Answer a few quick questions in the chat.</li>
+              <li>Pick a day and a time that suits you.</li>
+              <li>The clinic confirms your time on WhatsApp or by phone.</li>
+            </ol>
+          </div>
+          <div className="cs-card">
+            <h3><Phone /> Prefer to talk?</h3>
+            <p className="small muted" style={{ margin: 0 }}>Call or WhatsApp the clinic during opening hours.</p>
+            <div className="cs-cta">
+              <a className="cs-btn ghost sm" href={x.tel}><Phone /> {site.phone}</a>
+              {site.whatsapp && <a className="cs-btn wa sm" href={x.wa} target="_blank" rel="noopener noreferrer"><MessageCircle /> WhatsApp</a>}
+            </div>
+          </div>
+        </aside>
+      </section>
+    </>
+  )
+}
+
+function BookForm({ site, x, go, focus }) {
   const { tid, tenant } = x
   const live = db.onServer(tid)
   const [who, setWho] = useState('new')
@@ -761,11 +799,14 @@ export default function ClinicSite({ site, page = 'home' }) {
         </div>
       </footer>
 
-      <div className="cs-callbar">
-        <a className="cs-btn primary" href={x.tel}><Phone /> Call</a>
-        <a className="cs-btn wa" href={x.wa} target="_blank" rel="noopener noreferrer"><MessageCircle /> WhatsApp</a>
-        <a className="cs-btn ghost" href={x.maps} target="_blank" rel="noopener noreferrer"><Navigation /> Map</a>
-      </div>
+      {/* The chat booking has its own input bar at the bottom, so the call bar stays off there. */}
+      {!(cur === 'book' && site.bookChat) && (
+        <div className="cs-callbar">
+          <a className="cs-btn primary" href={x.tel}><Phone /> Call</a>
+          <a className="cs-btn wa" href={x.wa} target="_blank" rel="noopener noreferrer"><MessageCircle /> WhatsApp</a>
+          <a className="cs-btn ghost" href={x.maps} target="_blank" rel="noopener noreferrer"><Navigation /> Map</a>
+        </div>
+      )}
       <SiteFooter className="cs-footer" />
     </div>
   )
