@@ -29,8 +29,12 @@ export default function Login() {
   }
   const submit = (e) => {
     e.preventDefault()
-    const u = users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase())
-    if (!u || u.password !== pw) return setErr(tenant.live ? 'That email and password do not match.' : 'That email and password do not match. Every demo account uses the password demo123.')
+    const name = email.trim().toLowerCase()
+    // Demo clinics also take a plain username: admin, doctor, reception or patient.
+    const ROLE_OF = { admin: 'admin', doctor: 'doctor', reception: 'receptionist', frontdesk: 'receptionist', patient: 'patient', pharmacy: 'pharmacist' }
+    const u = users.find((x) => x.email.toLowerCase() === name) || (!tenant.live && ROLE_OF[name] ? users.find((x) => x.role === ROLE_OF[name]) : null)
+    const okPw = u && (u.password === pw || (!tenant.live && tenant.demoPassword && pw === tenant.demoPassword))
+    if (!okPw) return setErr(tenant.live ? 'That email and password do not match.' : `That username and password do not match. Try username doctor, password ${tenant.demoPassword || 'demo123'}.`)
     if (u.role === 'pharmacist' && !can('pharmacy')) return setErr('Pharmacy is not on this clinic’s plan yet.')
     go(u)
   }
@@ -145,9 +149,9 @@ export default function Login() {
             {ptMode && <PatientSignIn />}
           </div>
           {!tenant.live && <form className="stack" style={{ gap: 10 }} onSubmit={submit}>
-            <span className="ls-label">Or sign in with email</span>
-            <Input id="login-email" type="email" label="Email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={users[0].email} />
-            <PasswordInput id="login-pw" label="Password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="demo123" />
+            <span className="ls-label">Or sign in with username</span>
+            <Input id="login-email" type="text" autoCapitalize="none" autoComplete="username" label="Username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="doctor" />
+            <PasswordInput id="login-pw" label="Password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder={tenant.demoPassword || 'demo123'} />
             {err && <div className="small" style={{ color: 'var(--bad)' }}>{err}</div>}
             <button className="btn primary" type="submit" style={{ justifyContent: 'center' }}>Sign in</button>
           </form>}
