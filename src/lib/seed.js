@@ -306,6 +306,45 @@ const TENANT_DEFS = [
     ],
     beds: [],
   },
+  {
+    id: 't_kidsfamily',
+    slug: 'kidsfamilydental',
+    aliases: ['kidsdental'],
+    name: 'Kids & Family Dental Care',
+    short: 'Kids & Family Dental',
+    kind: 'Dental clinic',
+    plan: 'clinic',
+    // Demo for a prospect (30 Dec 2026): own website + sample patients and bills, so the
+    // doctor can try everything. Switch to live (empty, server database) when they join.
+    prospect: true,
+    address: 'Near Maharana Pratap Chowk, Ring Road 2, above Indu Medical Store, Bilaspur, Chhattisgarh 495001',
+    phone: '+91 87709 52054',
+    email: 'clinic@kidsfamilydental.example',
+    gstin: '',
+    regNo: '',
+    color: '#0891b2',
+    doctors: [
+      ['Dr. Prakash Patel', 'M', 'Paediatric Dentistry', 'BDS, MDS (Paediatric & Preventive Dentistry)', 300, 0],
+    ],
+    otherStaff: [
+      ['Front desk (sample)', 'F', 'receptionist', 'Front desk', 15000],
+      ['Dental assistant (sample)', 'F', 'nurse', 'Chairside assistant', 14000],
+    ],
+    admin: ['Clinic admin', 'F', 'Clinic manager', 0],
+    patients: 28,
+    reasons: ['Child toothache', 'Kids dental check-up', 'Cavity in milk tooth', 'Fluoride application', 'Fall / broken front tooth', 'Crooked teeth in child', 'Wisdom tooth pain', 'Scaling & polishing', 'Root canal follow-up', 'Bleeding gums'],
+    services: [['Consultation', 300], ['Digital X-ray (IOPA)', 200], ['Fluoride application', 800], ['Pit & fissure sealant (per tooth)', 600], ['Kids filling (GIC)', 700], ['Composite filling', 1000], ['Pulpectomy (milk tooth)', 2500], ['Stainless steel crown', 2000], ['Strip crown (front tooth)', 2500], ['Milk tooth extraction', 400], ['Space maintainer', 3000], ['Scaling & polishing', 800], ['Root canal treatment', 4000], ['Impacted tooth extraction', 3500], ['Braces adjustment', 1000]],
+    diagnoses: ['Early childhood caries', 'Dental caries (milk tooth 84)', 'Irreversible pulpitis (75)', 'Fractured crown (11) after fall', 'Over-retained milk tooth', 'Malocclusion, Class II', 'Chronic gingivitis', 'Impacted 48'],
+    tests: ['IOPA X-ray', 'OPG (dental panoramic X-ray)', 'Blood sugar (fasting)'],
+    rxSets: [
+      [['Paracetamol syrup 250 mg/5 ml', '5 ml', 'When needed for pain', 3]],
+      [['Amoxicillin syrup 250 mg/5 ml', '5 ml', 'Three times a day', 5], ['Ibuprofen syrup 100 mg/5 ml', '5 ml', 'Twice a day after food', 3]],
+      [['Fluoride toothpaste (kids)', 'Pea-sized', 'Twice a day', 30]],
+      [['Amoxicillin 500 mg', '1 cap', 'Three times a day', 5], ['Ketorolac 10 mg', '1 tab', 'When needed for pain', 3]],
+      [['Chlorhexidine mouthwash', '10 ml', 'Twice a day', 14]],
+    ],
+    beds: [],
+  },
 ]
 
 const PLATFORM_EXTRA = [
