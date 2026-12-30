@@ -146,4 +146,42 @@ export const SITES = {
       ['heart', 'Dentures', 'Complete and partial dentures that fit well.'],
     ],
   },
+  kidsfamilydental: {
+    name: 'Kids & Family Dental Care',
+    area: 'Ring Road 2, Bilaspur',
+    addrLines: ['Near Maharana Pratap Chowk, Ring Road 2', 'Above Indu Medical Store, Bilaspur'],
+    tagline: 'Child-friendly dental care by a specialist paediatric dentist, and complete treatment for parents and grandparents too, at Ring Road 2, Bilaspur.',
+    heroTitle: ['Happy kids,', 'healthy smiles.'],
+    teamLabel: 'Paediatric dentist (MDS)',
+    rating: 5.0,
+    reviews: 405,
+    phone: '+91 87709 52054',
+    whatsapp: '918770952054',
+    address: 'Near Maharana Pratap Chowk, Ring Road 2, beside Jai Ambe Nursing Home, above Indu Medical Store, Bilaspur, Chhattisgarh 495001',
+    mapQuery: 'Kids & Family Dental Care, Ring Road 2, Bilaspur',
+    // From the clinic's Google listing (30 Dec 2026); the clinic confirms them.
+    hours: [
+      [1, [[10.5, 19.5]]],
+      [2, [[10.5, 19.5]]],
+      [3, [[10.5, 19.5]]],
+      [4, [[10.5, 20]]],
+      [5, [[10.5, 19.5]]],
+      [6, [[10.5, 19.5]]],
+      [0, [[11, 14]]],
+    ],
+    // From the doctor's public Google, Facebook and LinkedIn profiles; the clinic confirms them.
+    doctors: [
+      { name: 'Dr. Prakash Patel', title: 'Paediatric dentist (pedodontist)', quals: ['BDS', 'MDS, Paediatric & Preventive Dentistry (Gold Medalist)', 'Triveni Dental College, Bilaspur (2016–2019)'] },
+    ],
+    services: [
+      ['heart', 'Kids dental check-up', 'Gentle, fun first visits so children grow up unafraid of the dentist.'],
+      ['shield', 'Fluoride & sealants', 'Protective coatings that stop cavities in milk and new permanent teeth.'],
+      ['tooth', 'Child root canal (pulpectomy)', 'Single-visit treatment that saves a decayed milk tooth.'],
+      ['crown', 'Kids crowns & fillings', 'Tooth-coloured fillings, strip crowns and steel crowns for milk teeth.'],
+      ['sparkles', 'Braces & aligners', 'Early bite correction for children, and braces for teens and adults.'],
+      ['stethoscope', 'Extractions & wisdom teeth', 'Milk-tooth removal, natal teeth, and adult wisdom tooth surgery.'],
+      ['smile', 'Family dentistry', 'Cleaning, root canals and cosmetic care for parents and grandparents.'],
+      ['implant', 'Space maintainers', 'Keep space for the permanent tooth when a milk tooth is lost early.'],
+    ],
+  },
 }

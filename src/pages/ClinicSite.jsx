@@ -77,11 +77,12 @@ const DETAILS = {
   sparkles: { when: 'Crooked, crowded or forward teeth, gaps, or a bite that does not close well.', video: 'Braces & aligners', visits: 'Usually 12–24 months', points: ['Fixed braces or clear aligners for children and adults', 'Check-ups every 4–6 weeks to adjust', 'A retainer keeps teeth straight afterwards'] },
   stethoscope: { when: 'A tooth that cannot be saved, a painful or stuck wisdom tooth, or space needed for braces.', video: 'Extraction & wisdom teeth', visits: 'Usually 1 visit', points: ['Gentle removal under local anaesthesia', 'Wisdom tooth surgery when a tooth is stuck', 'Clear aftercare instructions for quick healing'] },
   shield: { when: 'Bleeding gums, bad breath, tartar build-up, or a regular six-monthly check-up.', video: 'Cleaning & gum care', visits: '1 visit · every 6 months', points: ['Removes tartar that brushing cannot', 'Helps bleeding gums and bad breath', 'Polishing for smooth, clean teeth'] },
+  kids: { when: 'A child’s first check-up (by age 1), cavities in milk teeth, toothache, a fall or injury, or teeth coming in crooked.', video: 'Kids dental care', visits: 'Usually 1–2 visits', points: ['A calm, child-friendly room so kids are not scared', 'Fluoride and sealants to stop cavities before they start', 'Milk-tooth fillings, pulpectomy and crowns when needed'] },
   heart: { when: 'Many or all teeth missing, or an old denture that is loose or broken.', video: 'Dentures', visits: 'Usually 4–5 visits', points: ['Complete or partial dentures', 'Measured and tried in before the final set', 'Helps you chew and speak with confidence'] },
 }
 
 // Match by the treatment's name, so each clinic's own list gets the right facts.
-const KEYS = [[/root canal|rct|endo/i, 'tooth'], [/implant/i, 'implant'], [/whiten|smile|cosmetic|veneer|laminate/i, 'smile'], [/crown|filling|cap|bridge/i, 'crown'], [/brace|aligner|ortho/i, 'sparkles'], [/extract|surgery|wisdom/i, 'stethoscope'], [/clean|scal|gum|perio/i, 'shield'], [/denture/i, 'heart']]
+const KEYS = [[/kid|child|milk|paed|pedo|fluoride|sealant|pulpectomy|natal|space maint/i, 'kids'], [/root canal|rct|endo/i, 'tooth'], [/implant/i, 'implant'], [/whiten|smile|cosmetic|veneer|laminate/i, 'smile'], [/crown|filling|cap|bridge/i, 'crown'], [/brace|aligner|ortho/i, 'sparkles'], [/extract|surgery|wisdom/i, 'stethoscope'], [/clean|scal|gum|perio/i, 'shield'], [/denture/i, 'heart']]
 const detailFor = (title) => DETAILS[KEYS.find(([re]) => re.test(title))?.[1]]
 
 const STEPS = [
@@ -163,7 +164,7 @@ function PageBanner({ title, sub, crumb, go }) {
 function Slider({ site, x, go }) {
   const pick = site.services.slice(0, 4)
   const slides = [
-    { eyebrow: site.area, title: <>Healthy teeth,<br /><span>confident smiles.</span></>, text: site.tagline },
+    { eyebrow: site.area, title: site.heroTitle ? <>{site.heroTitle[0]}<br /><span>{site.heroTitle[1]}</span></> : <>Healthy teeth,<br /><span>confident smiles.</span></>, text: site.tagline },
     ...pick.slice(0, 3).map(([, title, sub]) => ({ eyebrow: 'Treatment', title: <>{title}</>, text: `${sub} ${detailFor(title)?.visits ? `${detailFor(title).visits}.` : ''}`, service: title })),
   ]
   const [i, setI] = useState(0)
@@ -212,7 +213,7 @@ function Home({ site, x, go, status }) {
 
       <section className="cs-in cw-stats">
         <div><Star /><strong>{site.rating}</strong><span>{site.reviews ? `${site.reviews} ${x.src} reviews` : `on ${x.src}`}</span></div>
-        <div><Users /><strong>{x.docs.length}</strong><span>{x.docs.length > 1 ? 'Dental surgeons' : 'Dental surgeon'}</span></div>
+        <div><Users /><strong>{x.docs.length}</strong><span>{site.teamLabel || (x.docs.length > 1 ? 'Dental surgeons' : 'Dental surgeon')}</span></div>
         <div><Award /><strong>{d.years ? `${d.years}+` : site.services.length}</strong><span>{d.years ? 'Years of practice' : 'Treatments offered'}</span></div>
         <div><Clock /><strong className={status.open ? 'ok' : ''}>{status.open ? 'Open' : 'Closed'}</strong><span>{status.text.replace(/^(Open|Closed) now · /, '')}</span></div>
       </section>
